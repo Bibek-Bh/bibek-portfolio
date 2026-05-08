@@ -1,0 +1,10 @@
+{
+  "name": "PhishGuard — URL Classifier Project Report",
+  "file": "/files/phishguard-report.pdf",
+  "size": "~2.1 MB",
+  "pages": 22,
+  "format": "pdf",
+  "section": "security",
+  "description": "End-to-end project report: feature engineering, dataset, model selection, results, and limitations. Suitable as a portfolio sample.",
+  "order": 1
+}

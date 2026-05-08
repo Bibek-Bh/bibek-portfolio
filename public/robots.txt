@@ -1,0 +1,21 @@
+# Bibek Bhandari — robots policy
+User-agent: *
+Allow: /
+Disallow: /_admin
+Disallow: /admin
+Disallow: /api/
+Disallow: /files/
+Disallow: /*.json$
+
+# Block scrapers used to train AI models without consent.
+# Uncomment whichever you want to deny.
+#User-agent: GPTBot
+#Disallow: /
+#User-agent: ClaudeBot
+#Disallow: /
+#User-agent: Google-Extended
+#Disallow: /
+#User-agent: CCBot
+#Disallow: /
+
+Sitemap: https://yourdomain.com/sitemap-index.xml

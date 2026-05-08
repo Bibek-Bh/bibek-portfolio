@@ -1,0 +1,116 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const books  = await getCollection('books');
+const places = (await getCollection('places')).sort((a, b) => a.data.order - b.data.order);
+const poems  = await getCollection('poems');
+const quotes = await getCollection('quotes');
+
+const placeId = (slug: string) => `p-${slug}`;
+---
+
+<Base title="Garden — Bibek Bhandari" current="garden">
+  <p class="section-label">// garden.md</p>
+  <h1 class="section-title">My <span class="accent">garden</span></h1>
+  <p style="max-width:720px; margin-bottom:1.5rem;">
+    A slower corner of the site — books beyond the field, places that left a mark, speeches that stayed with me, and poems I keep returning to.
+  </p>
+
+  <nav class="subnav">
+    <a href="#books">📚 books</a>
+    <a href="#places">🌍 places</a>
+    <a href="#speeches">🎤 speeches</a>
+    <a href="#poems">🪶 poems</a>
+  </nav>
+
+  <section class="section" id="books">
+    <p class="section-label">// books.shelf</p>
+    <h2 class="section-title">Books outside the <span class="accent">field</span></h2>
+    <div class="grid grid-2">
+      {books.map(async (b) => {
+        const { Content } = await b.render();
+        return (
+          <div class="book-card">
+            <div class={`book-cover ${b.data.coverStyle}`}>{b.data.title}</div>
+            <div class="book-info">
+              <h3>{b.data.title}</h3>
+              <p class="meta">{b.data.author}{b.data.category ? ` · ${b.data.category}` : ''}</p>
+              <Content />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="section" id="places">
+    <p class="section-label">// places.web</p>
+    <h2 class="section-title">Places I've <span class="accent">visited</span></h2>
+    <p style="margin-bottom:1.5rem;">A web of places that shaped me. Click a node to jump to its story.</p>
+
+    <div class="places-web" id="places-web">
+      <svg class="web-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {places.map((p, i) =>
+          places.slice(i + 1).map((q) => (
+            <line x1={p.data.x} y1={p.data.y} x2={q.data.x} y2={q.data.y} />
+          ))
+        )}
+      </svg>
+      {places.map((p) => (
+        <>
+          <button
+            class="place-node"
+            data-target={placeId(p.slug)}
+            style={`left:${p.data.x}%; top:${p.data.y}%;`}
+            aria-label={p.data.name}
+          ></button>
+          <span class="place-node-label" style={`left:${p.data.x}%; top:${p.data.y}%;`}>{p.data.name}</span>
+        </>
+      ))}
+    </div>
+
+    {places.map(async (p) => {
+      const { Content } = await p.render();
+      return (
+        <div class="place-detail" id={placeId(p.slug)}>
+          <div class={`place-photo ${p.data.photoStyle}`}>{p.data.name}{p.data.region ? ` · ${p.data.region}` : ''}</div>
+          <div class="place-info">
+            <h3>{p.data.name}{p.data.region ? `, ${p.data.region}` : ''}</h3>
+            {p.data.visitedWhen && <p class="when">{p.data.visitedWhen}</p>}
+            <Content />
+          </div>
+        </div>
+      );
+    })}
+  </section>
+
+  <section class="section" id="speeches">
+    <p class="section-label">// motivation.log</p>
+    <h2 class="section-title">Speeches &amp; <span class="accent">words I revisit</span></h2>
+    <div class="grid grid-2">
+      {quotes.map((q) => (
+        <div class="quote-card">
+          <p class="quote-text">{q.data.text}</p>
+          <p class="quote-author">— {q.data.author}</p>
+          {q.data.context && <p class="quote-context">{q.data.context}</p>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="poems">
+    <p class="section-label">// poems.collection</p>
+    <h2 class="section-title">Poets &amp; <span class="accent">poems</span></h2>
+    {poems.map(async (p) => {
+      const { Content } = await p.render();
+      return (
+        <div class="poem">
+          <h3 class="poem-title">{p.data.title}</h3>
+          <p class="poem-author">{p.data.author}{p.data.year ? ` · ${p.data.year}` : ''}</p>
+          <div class="poem-body"><Content /></div>
+        </div>
+      );
+    })}
+  </section>
+</Base>

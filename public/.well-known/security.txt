@@ -1,0 +1,9 @@
+Contact: mailto:bibekbhandari674@gmail.com
+Expires: 2027-05-07T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://yourdomain.com/.well-known/security.txt
+Policy: https://yourdomain.com/security
+
+# Thanks for taking the time to report a security issue.
+# Please include reproduction steps and proof-of-concept where possible.
+# I aim to respond within 72 hours.

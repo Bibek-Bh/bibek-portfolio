@@ -1,0 +1,92 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props { post: CollectionEntry<'blog'>; }
+const { post } = Astro.props;
+const { Content } = await post.render();
+
+const fmt = (d: Date) =>
+  d.toISOString().slice(0, 10).replace(/-/g, '.');
+---
+
+<Base
+  title={`${post.data.title.replace(/<[^>]+>/g, '')} — Bibek Bhandari`}
+  description={post.data.excerpt}
+  current="blog"
+>
+  <p class="section-label">// blog / {post.data.type}</p>
+  <article class="post-article">
+    <div class="post-head" style="margin-bottom:0.5rem;">
+      <span class={`post-type ${post.data.type}`}>{post.data.type}</span>
+      <p class="post-date">{fmt(post.data.date)}{post.data.readTime ? ` · ${post.data.readTime}` : ''}</p>
+    </div>
+    <h1 class="section-title" set:html={post.data.title} />
+    {post.data.excerpt && <p style="font-size:1.05rem; color:var(--text-dim); margin-bottom:1.5rem;">{post.data.excerpt}</p>}
+
+    <div class="post-body">
+      <Content />
+    </div>
+
+    {post.data.tags.length > 0 && (
+      <div class="post-tags" style="margin-top:2rem;">
+        {post.data.tags.map((t) => <a class="t" href={`/blog?tag=${encodeURIComponent(t)}`}>{t}</a>)}
+      </div>
+    )}
+
+    <p style="margin-top:2rem;"><a href="/blog">← back to all posts</a></p>
+  </article>
+</Base>
+
+<style is:global>
+  .post-article {
+    max-width: 720px;
+  }
+  .post-body {
+    color: var(--text-dim);
+    font-size: 1.02rem;
+    line-height: 1.75;
+  }
+  .post-body h2 { color: var(--text); font-size: 1.3rem; margin: 2rem 0 0.75rem; }
+  .post-body h3 { color: var(--text); font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+  .post-body p { margin-bottom: 1rem; color: var(--text-dim); }
+  .post-body ul, .post-body ol { margin: 0 0 1rem 1.25rem; }
+  .post-body li { color: var(--text-dim); margin-bottom: 0.35rem; }
+  .post-body a { color: var(--accent); }
+  .post-body code {
+    font-family: var(--mono);
+    background: rgba(45, 212, 191, 0.08);
+    color: var(--accent);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .post-body pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+  }
+  .post-body pre code {
+    background: none;
+    color: var(--text-dim);
+    padding: 0;
+  }
+  .post-body blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1rem;
+    margin: 1rem 0;
+    color: var(--text);
+    font-style: italic;
+  }
+</style>

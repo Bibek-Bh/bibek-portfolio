@@ -1,0 +1,96 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const timeline = (await getCollection('timeline'))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="About — Bibek Bhandari" current="about">
+  <p class="section-label">// about.md</p>
+  <div class="profile">
+    <div class="profile-avatar">BB</div>
+    <div class="profile-info">
+      <h1>Bibek Bhandari</h1>
+      <p class="role">IT Graduate · ICT Research Student · Developer</p>
+      <p>
+        Hi! I recently graduated with a Bachelor of Information Technology from <strong>Swinburne University</strong>,
+        and I'm now continuing into <strong>ICT research</strong>. I love taking ideas from a whiteboard scribble to
+        working software, and lately I've been spending a lot of time reading papers and experimenting with new tools.
+      </p>
+      <p>
+        When I'm not coding or studying, you'll usually find me reading about security, watching tech talks, or hunting
+        for a good cup of coffee.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <p class="section-label">// stack</p>
+    <h2 class="section-title">Skills &amp; <span class="accent">tools</span></h2>
+    <div class="skill-grid">
+      <div class="skill-group">
+        <h3>Languages</h3>
+        <ul>
+          <li>Python</li><li>JavaScript / TypeScript</li><li>Java</li><li>SQL</li><li>HTML &amp; CSS</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Frameworks</h3>
+        <ul>
+          <li>Astro</li><li>React</li><li>Node.js / Express</li><li>Flask / Django</li><li>Tailwind CSS</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Tools &amp; Cloud</h3>
+        <ul>
+          <li>Git &amp; GitHub</li><li>Docker</li><li>Cloudflare Workers / D1</li><li>AWS basics</li><li>Linux / Bash</li><li>Figma</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Cybersecurity</h3>
+        <ul>
+          <li>Kali Linux</li><li>Wireshark / Nmap</li><li>Burp Suite (Community)</li><li>Metasploit basics</li>
+          <li>Splunk / Wazuh (SIEM)</li><li>OWASP Top 10</li><li>MITRE ATT&amp;CK</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Currently Learning</h3>
+        <ul>
+          <li>CompTIA Security+</li><li>Cisco CCNA</li><li>Research methods</li><li>Federated learning</li><li>System design</li>
+        </ul>
+      </div>
+    </div>
+    <p style="font-family:var(--mono); color:var(--text-faint); font-size:0.85rem; margin-top:1rem;">
+      // for the full security-focused breakdown — certifications, tools by category, home lab — head to <a href="/security">~/security</a>.
+    </p>
+  </section>
+
+  <section class="section">
+    <p class="section-label">// timeline</p>
+    <h2 class="section-title">My <span class="accent">journey</span></h2>
+    <div class="timeline">
+      {timeline.length === 0 && <p style="color:var(--text-faint);">// add entries in <code>src/content/timeline/</code></p>}
+      {timeline.map(async (item) => {
+        const { Content } = await item.render();
+        return (
+          <div class="timeline-item">
+            <p class="timeline-date">{item.data.date}</p>
+            <h3 class="timeline-title">{item.data.title}</h3>
+            {item.data.place && <p class="timeline-place">{item.data.place}</p>}
+            <Content />
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">// outside the terminal</p>
+    <h2 class="section-title">Beyond <span class="accent">code</span></h2>
+    <p>
+      I think the best engineers are also curious humans. I enjoy hiking, photography, reading non-fiction, and the
+      occasional weekend coding-jam where the goal is "ship something tiny by Sunday."
+    </p>
+  </section>
+</Base>

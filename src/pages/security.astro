@@ -1,0 +1,161 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const certs = (await getCollection('certifications'))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const groupedCerts = {
+  'in-progress': certs.filter((c) => c.data.status === 'in-progress'),
+  planned:      certs.filter((c) => c.data.status === 'planned'),
+  done:         certs.filter((c) => c.data.status === 'done'),
+};
+---
+
+<Base
+  title="Cybersecurity — Bibek Bhandari"
+  description="Cybersecurity-focused IT graduate from Swinburne. Studying CCNA + CompTIA Security+. Open to SOC analyst, junior pentester, and security engineer roles."
+  current="security"
+>
+  <p class="section-label">// security.focus</p>
+  <h1 class="section-title">Cyber<span class="accent">security</span></h1>
+  <p style="max-width:720px; margin-bottom:1.5rem;">
+    I'm a recent IT graduate from Swinburne with a focus on cybersecurity. Currently working through CCNA and
+    CompTIA Security+, building a home lab, and getting hands-on through CTFs. This page is the recruiter's
+    shortcut: certifications, tools, projects, and what I'm targeting next.
+  </p>
+
+  <div class="hire-callout">
+    <h3>🎯 Open to roles</h3>
+    <p>I'm actively looking for graduate / junior positions in security. Australia-wide, hybrid or remote.</p>
+    <div class="roles">
+      <span class="role-pill">SOC Analyst (L1)</span>
+      <span class="role-pill">Junior Pentester</span>
+      <span class="role-pill">Security Engineer</span>
+      <span class="role-pill">GRC Analyst</span>
+      <span class="role-pill">IT Security Officer</span>
+    </div>
+    <a class="btn btn-primary" href="/contact">contact me →</a>
+  </div>
+
+  <section class="section">
+    <p class="section-label">// certifications.track</p>
+    <h2 class="section-title">Certifications &amp; <span class="accent">study plan</span></h2>
+    <p style="margin-bottom:1.25rem;">A live tracker — what I'm studying now, what's next, and what's already in the bag.</p>
+
+    <div class="cert-grid">
+      {certs.map(async (c) => {
+        const { Content } = await c.render();
+        return (
+          <div class={`cert-card ${c.data.status}`}>
+            <div class="cert-head">
+              <div>
+                <p class="cert-name">{c.data.name}</p>
+                {c.data.issuer && <p class="cert-issuer">{c.data.issuer}{c.data.code ? ` · ${c.data.code}` : ''}</p>}
+              </div>
+              <span class={`cert-status ${c.data.status}`}>{c.data.status.replace('-', ' ')}</span>
+            </div>
+            <div style="font-size:0.9rem;"><Content /></div>
+            {c.data.status === 'in-progress' && (
+              <>
+                <div class="progress-bar">
+                  <div class="progress-bar-fill" data-progress={c.data.progress.toString()}></div>
+                </div>
+                <div class="progress-meta">
+                  <span>{c.data.progress}% through study plan</span>
+                  {c.data.targetWhen && <span>target: {c.data.targetWhen}</span>}
+                </div>
+              </>
+            )}
+            {c.data.status !== 'in-progress' && c.data.targetWhen && (
+              <div class="progress-meta"><span></span><span>{c.data.targetWhen}</span></div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+
+    <button class="suggestion-toggle">+ suggest a certification or study resource</button>
+    <form
+      class="suggestion-form"
+      action="/api/suggestions"
+      method="POST"
+    >
+      <h4>// suggest a cert / resource</h4>
+      <span class="topic-pin">topic: <strong>Cybersecurity certifications &amp; study</strong> — only related suggestions, please</span>
+      <input type="hidden" name="topic" value="Cybersecurity certifications" />
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>type</label>
+          <select name="type" required>
+            <option value="">choose…</option>
+            <option>certification</option><option>course</option><option>book</option>
+            <option>youtube channel</option><option>practice lab / CTF</option><option>other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>title</label>
+          <input name="title" type="text" required />
+        </div>
+      </div>
+      <div class="form-group"><label>link (optional)</label><input name="link" type="url" /></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>your name (optional)</label><input name="yourname" type="text" /></div>
+        <div class="form-group"><label>your email (optional)</label><input name="email" type="email" /></div>
+      </div>
+      <div class="form-group"><label>why this one?</label><textarea name="note"></textarea></div>
+      <div class="modal-actions" style="margin-top:0.5rem;"><button type="submit" class="btn btn-primary">send suggestion →</button></div>
+      <p class="form-status"></p>
+    </form>
+  </section>
+
+  <section class="section">
+    <p class="section-label">// tools.kit</p>
+    <h2 class="section-title">Tools &amp; <span class="accent">techniques</span></h2>
+    <p style="margin-bottom:1.25rem;">
+      Honest about levels — <span style="color:var(--accent)">comfortable</span>, <span style="color:var(--accent-2)">learning</span>, <span style="color:var(--text-faint)">curious</span>.
+    </p>
+
+    <div class="tool-cat">
+      <h3>Offensive / Pentesting</h3>
+      <div class="tool-pills">
+        <span class="tool-pill comfortable">Kali Linux</span><span class="tool-pill comfortable">Nmap</span>
+        <span class="tool-pill comfortable">Burp Suite (Community)</span><span class="tool-pill learning">Metasploit</span>
+        <span class="tool-pill learning">sqlmap</span><span class="tool-pill learning">Hydra</span>
+        <span class="tool-pill learning">Hashcat</span><span class="tool-pill curious">BloodHound</span>
+      </div>
+    </div>
+
+    <div class="tool-cat">
+      <h3>Defensive / SOC</h3>
+      <div class="tool-pills">
+        <span class="tool-pill comfortable">Wireshark</span><span class="tool-pill learning">Splunk</span>
+        <span class="tool-pill learning">Wazuh (SIEM)</span><span class="tool-pill learning">Suricata IDS</span>
+        <span class="tool-pill curious">ELK Stack</span><span class="tool-pill curious">Sysmon</span>
+      </div>
+    </div>
+
+    <div class="tool-cat">
+      <h3>Frameworks &amp; Standards</h3>
+      <div class="framework-row">
+        <span class="framework-pill">OWASP Top 10</span>
+        <span class="framework-pill">MITRE ATT&amp;CK</span>
+        <span class="framework-pill">NIST CSF</span>
+        <span class="framework-pill">CIS Controls v8</span>
+        <span class="framework-pill">ISO 27001 (awareness)</span>
+        <span class="framework-pill">STRIDE threat modelling</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="hire-callout">
+      <h3>👋 Hiring for a junior security role?</h3>
+      <p>I'd love to hear from you — even just a 15-minute chat. The fastest way is email, or use the contact form.</p>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
+        <a class="btn btn-primary" href="/contact">contact me →</a>
+        <a class="btn" href="/downloads">download my reports →</a>
+      </div>
+    </div>
+  </section>
+</Base>

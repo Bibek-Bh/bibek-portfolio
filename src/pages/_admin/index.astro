@@ -1,0 +1,127 @@
+---
+import Base from '@layouts/Base.astro';
+---
+
+<Base
+  title="Admin — Bibek"
+  description="Private admin dashboard"
+  current=""
+  noIndex={true}
+>
+  <p class="section-label">// admin.dash</p>
+  <h1 class="section-title">Admin <span class="accent">dashboard</span></h1>
+  <p style="color:var(--text-faint); font-size:0.9rem; margin-bottom:1.5rem;">
+    Protected by Cloudflare Access. Read-only viewer for suggestions and download log; full CRUD coming in Phase 3b.
+  </p>
+
+  <div class="grid grid-3" id="stat-cards" style="margin-bottom:2rem;">
+    <div class="card"><span class="card-tag">suggestions</span><h3 class="card-title" id="stat-pending">…</h3><p class="card-desc">pending review</p></div>
+    <div class="card"><span class="card-tag">downloads</span><h3 class="card-title" id="stat-dl-total">…</h3><p class="card-desc">total downloads logged</p></div>
+    <div class="card"><span class="card-tag">last 7 days</span><h3 class="card-title" id="stat-dl-7d">…</h3><p class="card-desc">downloads this week</p></div>
+  </div>
+
+  <section class="section">
+    <p class="section-label">// suggestions.queue</p>
+    <h2 class="section-title">Pending <span class="accent">suggestions</span></h2>
+    <div id="suggestion-list" class="post-list"><p class="empty-state">Loading…</p></div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">// downloads.recent</p>
+    <h2 class="section-title">Recent <span class="accent">downloads</span></h2>
+    <div id="download-list" class="post-list"><p class="empty-state">Loading…</p></div>
+  </section>
+
+  <script is:inline>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/stats');
+        if (!res.ok) throw new Error();
+        const d = await res.json();
+        document.getElementById('stat-pending').textContent = d.suggestions.pending;
+        document.getElementById('stat-dl-total').textContent = d.downloads.total;
+        document.getElementById('stat-dl-7d').textContent = d.downloads.last7d;
+      } catch {
+        document.getElementById('stat-pending').textContent = '—';
+      }
+    }
+
+    async function loadSuggestions() {
+      const list = document.getElementById('suggestion-list');
+      try {
+        const res = await fetch('/api/admin/suggestions?status=pending');
+        if (!res.ok) throw new Error();
+        const { items } = await res.json();
+        if (!items.length) { list.innerHTML = '<p class="empty-state">No pending suggestions.</p>'; return; }
+        list.innerHTML = items.map(it => `
+          <div class="post-item">
+            <div class="post-head">
+              <span class="post-type writing">${esc(it.type || 'suggestion')}</span>
+              <p class="post-date">${esc((it.created_at || '').slice(0,16))} · topic: <strong>${esc(it.topic)}</strong></p>
+            </div>
+            <h3 class="post-title">${esc(it.title)}</h3>
+            ${it.link ? `<p class="post-excerpt"><a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.link)}</a></p>` : ''}
+            ${it.note ? `<p class="post-excerpt">${esc(it.note)}</p>` : ''}
+            <p class="post-excerpt" style="font-size:0.82rem; color:var(--text-faint);">
+              from: ${esc(it.yourname || '—')} ${it.email ? `· <code>${esc(it.email)}</code>` : ''}
+            </p>
+            <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+              <button class="btn btn-primary" data-id="${esc(it.id)}" data-action="approved">approve</button>
+              <button class="btn" data-id="${esc(it.id)}" data-action="rejected">reject</button>
+            </div>
+          </div>
+        `).join('');
+        list.querySelectorAll('button[data-id]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            const fd = new FormData();
+            fd.append('id', btn.dataset.id);
+            fd.append('status', btn.dataset.action);
+            const res = await fetch('/api/admin/suggestions', { method: 'PATCH', body: fd });
+            if (res.ok) { btn.closest('.post-item').remove(); loadStats(); }
+            else { btn.disabled = false; alert('Update failed.'); }
+          });
+        });
+      } catch {
+        list.innerHTML = '<p class="empty-state">Could not load. Are you signed in via Cloudflare Access?</p>';
+      }
+    }
+
+    async function loadDownloads() {
+      const list = document.getElementById('download-list');
+      try {
+        const res = await fetch('/api/admin/downloads?limit=50');
+        if (!res.ok) throw new Error();
+        const { items, byFile } = await res.json();
+        const top = byFile.map(f => `<span class="tag">${esc(f.file_name || f.file_key)} · ${f.n}</span>`).join('');
+        if (!items.length) { list.innerHTML = '<p class="empty-state">No downloads yet.</p>'; return; }
+        list.innerHTML = `
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">${top}</div>
+          ${items.map(it => `
+            <div class="post-item">
+              <div class="post-head">
+                <span class="post-type update">download</span>
+                <p class="post-date">${esc((it.consent_at || '').slice(0,16))}</p>
+              </div>
+              <h3 class="post-title">${esc(it.file_name || it.file_key)}</h3>
+              <p class="post-excerpt">
+                ${esc(it.name)} · <code>${esc(it.email)}</code>
+                ${it.organisation ? ` · ${esc(it.organisation)}` : ''}
+                ${it.purpose ? ` · purpose: ${esc(it.purpose)}` : ''}
+              </p>
+              ${it.note ? `<p class="post-excerpt" style="font-size:0.85rem;">${esc(it.note)}</p>` : ''}
+            </div>
+          `).join('')}
+        `;
+      } catch {
+        list.innerHTML = '<p class="empty-state">Could not load.</p>';
+      }
+    }
+
+    loadStats();
+    loadSuggestions();
+    loadDownloads();
+  </script>
+</Base>

@@ -1,0 +1,46 @@
+# =========================================================
+# wrangler.toml — Cloudflare Pages + D1 + R2 + Turnstile
+# =========================================================
+# Apply with:  npx wrangler deploy
+# Or use the dashboard — Pages auto-detects the bindings here.
+# =========================================================
+
+name = "bibek-portfolio"
+compatibility_date = "2026-05-07"
+compatibility_flags = ["nodejs_compat"]
+
+# Pages Functions live in ./functions and are auto-discovered
+# by Cloudflare Pages — no further config needed.
+
+# ---------- D1 database binding ----------
+# Created via: wrangler d1 create bibek-db
+# Replace database_id below with the UUID returned by that command.
+[[d1_databases]]
+binding = "DB"                      # available in functions as env.DB
+database_name = "bibek-db"
+database_id = "REPLACE_ME_WITH_UUID_FROM_WRANGLER"
+
+# ---------- R2 bucket binding (for downloadable files) ----------
+# Created via: wrangler r2 bucket create bibek-files
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "bibek-files"
+
+# ---------- Environment vars ----------
+[vars]
+SITE_URL = "https://yourdomain.com"
+ADMIN_EMAIL = "bibekbhandari674@gmail.com"
+
+# ---------- Secrets (set via dashboard or `wrangler secret put`) ----------
+# TURNSTILE_SECRET    — server-side Turnstile verification
+# RESEND_API_KEY      — optional, for email notifications
+
+# ---------- Production environment ----------
+[env.production]
+[env.production.vars]
+SITE_URL = "https://yourdomain.com"
+
+# ---------- Preview environment (PRs / branches) ----------
+[env.preview]
+[env.preview.vars]
+SITE_URL = "https://preview.yourdomain.com"

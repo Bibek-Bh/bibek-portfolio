@@ -1,0 +1,104 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const files = (await getCollection('downloads'))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const sections = {
+  research: { title: 'ICT Research notes', label: '// research.notes', accent: 'notes' },
+  security: { title: 'Cybersecurity writeups', label: '// security.lab', accent: 'writeups' },
+  study:    { title: 'Study guides',          label: '// study.guides', accent: 'guides' },
+  projects: { title: 'Project artefacts',     label: '// projects.archive', accent: 'artefacts' },
+} as const;
+
+const grouped: Record<string, typeof files> = { research: [], security: [], study: [], projects: [] };
+for (const f of files) grouped[f.data.section].push(f);
+---
+
+<Base title="Downloads — Bibek Bhandari" current="downloads">
+  <p class="section-label">// downloads.dir</p>
+  <h1 class="section-title">Public <span class="accent">downloads</span></h1>
+  <p style="max-width:720px; margin-bottom:1rem;">
+    Notes, reports, writeups, and study guides I'm happy to share. Each download asks for a
+    <strong>name + email</strong> and your <strong>consent</strong> first — so I can see who's interested,
+    and so you know your details are being recorded.
+  </p>
+  <p style="max-width:720px; margin-bottom:1.5rem; font-family:var(--mono); font-size:0.85rem; color:var(--text-faint);">
+    // your details are only used to keep a private list of downloaders. never shared, never resold, never used for marketing.<br />
+    // CVs and résumés are <strong>not</strong> distributed here — request those directly via <a href="/contact">contact</a>.
+  </p>
+
+  {Object.entries(sections).map(([key, info]) => grouped[key].length > 0 && (
+    <section class="section">
+      <p class="section-label">{info.label}</p>
+      <h2 class="section-title">{info.title.split(' ').slice(0, -1).join(' ')} <span class="accent">{info.title.split(' ').slice(-1)}</span></h2>
+      <div class="grid grid-2">
+        {grouped[key].map((f) => (
+          <div class="download-card">
+            <div class="download-card-head">
+              <div class={`file-icon ${f.data.format}`}>{f.data.format.toUpperCase()}</div>
+              <div>
+                <p class="file-name">{f.data.name}</p>
+                <p class="file-meta">
+                  {f.data.format.toUpperCase()}
+                  {f.data.size ? ` · ${f.data.size}` : ''}
+                  {f.data.pages ? ` · ${f.data.pages} pages` : ''}
+                </p>
+              </div>
+            </div>
+            <p>{f.data.description}</p>
+            <button class="download-btn" data-download={f.data.file} data-file-name={f.data.name}>
+              request download →
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <p style="font-family:var(--mono); color:var(--text-faint); font-size:0.85rem; margin-top:2rem;">
+    // missing a file? Let me know via <a href="/contact">contact</a>.
+  </p>
+
+  <!-- Consent modal — same JS handler as before -->
+  <div class="modal" id="download-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-content">
+      <button class="modal-close" data-close aria-label="Close">×</button>
+      <h2>Download <span class="file-target">file</span></h2>
+      <p style="font-size:0.92rem; margin-bottom:0.5rem;">
+        Before downloading, please share who you are. I keep a private list of downloaders so I know which
+        materials are useful to which audience — that's it.
+      </p>
+
+      <form id="download-form" action="/api/downloads/log" method="POST" novalidate>
+        <input type="hidden" name="file" />
+        <div class="form-group"><label for="dl-name">name *</label><input id="dl-name" name="name" type="text" required autocomplete="name" /></div>
+        <div class="form-group"><label for="dl-email">email *</label><input id="dl-email" name="email" type="email" required autocomplete="email" /></div>
+        <div class="form-group">
+          <label for="dl-purpose">how will you use this? *</label>
+          <select id="dl-purpose" name="purpose" required>
+            <option value="">choose one…</option>
+            <option>recruiter / hiring</option><option>research / academic</option>
+            <option>study / personal learning</option><option>peer / collaboration</option>
+            <option>curiosity</option><option>other</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="dl-org">organisation (optional)</label><input id="dl-org" name="organisation" type="text" /></div>
+        <div class="form-group"><label for="dl-note">note (optional)</label><textarea id="dl-note" name="note"></textarea></div>
+
+        <label class="consent-row">
+          <input type="checkbox" name="consent" required />
+          <span>I consent to my name and email being recorded so Bibek can see who downloaded this file. My details will not be shared, sold, or used for marketing.</span>
+        </label>
+
+        <p class="form-status" style="margin:0;"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close>cancel</button>
+          <button type="submit" class="btn btn-primary" disabled>confirm &amp; download →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</Base>

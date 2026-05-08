@@ -1,0 +1,16 @@
+---
+// Footer is the same on every page.
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="footer-inner">
+    <span>&copy; {year} Bibek Bhandari · built with astro &amp; ☕</span>
+    <ul class="footer-links">
+      <li><a href="https://github.com/your-handle" rel="me">github</a></li>
+      <li><a href="https://www.linkedin.com/in/your-handle" rel="me">linkedin</a></li>
+      <li><a href="/contact">email</a></li>
+      <li><a class="rss" href="/feed.xml">rss</a></li>
+    </ul>
+  </div>
+</footer>

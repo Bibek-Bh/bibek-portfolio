@@ -1,0 +1,128 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+// Pull the 4 most recent published blog posts for the "recent feed" tile
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const recent = allPosts.slice(0, 4);
+
+const fmt = (d: Date) =>
+  d.toISOString().slice(0, 10).replace(/-/g, '.');
+---
+
+<Base title="Bibek Bhandari — IT Graduate &amp; ICT Researcher" current="home">
+  <section class="hero">
+    <p class="hero-greeting">// Hello, world<span class="cursor"></span></p>
+    <h1 class="hero-name">I'm <span class="accent">Bibek Bhandari</span></h1>
+    <p class="hero-tagline">
+      IT graduate from Swinburne University, currently exploring <strong>ICT research</strong>,
+      building software, and writing about the things I learn along the way.
+    </p>
+    <p class="hero-meta">
+      <span>&gt;</span> based in melbourne &nbsp; <span>·</span> &nbsp;
+      <span>&gt;</span> open to opportunities &nbsp; <span>·</span> &nbsp;
+      <span>&gt;</span> always learning
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/projects">view projects</a>
+      <a class="btn" href="/contact">get in touch</a>
+      <a class="btn" href="/files/cv-bibek-bhandari.pdf" download>download cv</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">// what i do</p>
+    <h2 class="section-title">A bit about my <span class="accent">work</span></h2>
+    <div class="grid grid-2">
+      <a class="card" href="/projects">
+        <span class="card-tag">software</span>
+        <h3 class="card-title">Web Development</h3>
+        <p class="card-desc">
+          Building responsive, accessible web apps with modern JavaScript frameworks and clean,
+          maintainable backend services.
+        </p>
+        <span class="card-cta">explore my projects →</span>
+      </a>
+      <a class="card" href="/security" style="border-color: rgba(45, 212, 191, 0.4);">
+        <span class="card-tag" style="color:var(--accent);">cybersecurity · hire me</span>
+        <h3 class="card-title">🛡 Cybersecurity focus</h3>
+        <p class="card-desc">
+          Studying CompTIA Security+ &amp; Cisco CCNA, running a home SOC lab, and grinding through CTFs.
+          Open to junior security roles.
+        </p>
+        <span class="card-cta">view ~/security →</span>
+      </a>
+      <a class="card" href="/cyberscan">
+        <span class="card-tag" style="color:var(--accent-3);">free tools</span>
+        <h3 class="card-title">🔎 Cyberscan toolkit</h3>
+        <p class="card-desc">
+          Privacy-first cybersecurity tools — password breach check (k-anonymity), IP info, HIBP, security
+          headers, Wayback, CVE search. All in your browser.
+        </p>
+        <span class="card-cta">try the tools →</span>
+      </a>
+      <a class="card" href="/research">
+        <span class="card-tag">research</span>
+        <h3 class="card-title">ICT Research</h3>
+        <p class="card-desc">
+          Currently studying ICT research methods — exploring cybersecurity, networks, and applied machine
+          learning.
+        </p>
+        <span class="card-cta">go to ~/research →</span>
+      </a>
+      <a class="card" href="/blog">
+        <span class="card-tag">writing</span>
+        <h3 class="card-title">Writing &amp; Notes</h3>
+        <p class="card-desc">
+          I post regularly — long-form writing, study updates, and quick brain-dump notes.
+        </p>
+        <span class="card-cta">read the blog →</span>
+      </a>
+      <a class="card" href="/garden">
+        <span class="card-tag">personal</span>
+        <h3 class="card-title">Garden</h3>
+        <p class="card-desc">
+          Books I've read outside the field, places I've visited, speeches that stayed with me, and poems
+          I keep returning to.
+        </p>
+        <span class="card-cta">visit ~/garden →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">// terminal</p>
+    <h2 class="section-title">$ whoami</h2>
+    <div class="code-block">
+      <span class="comment">// quick facts about me</span><br />
+      <span class="keyword">const</span> <span class="var">bibek</span> = {`{`}<br />
+      &nbsp;&nbsp;name:        <span class="string">'Bibek Bhandari'</span>,<br />
+      &nbsp;&nbsp;degree:      <span class="string">'B. of IT — Swinburne University'</span>,<br />
+      &nbsp;&nbsp;currently:   <span class="string">'studying ICT research'</span>,<br />
+      &nbsp;&nbsp;interests:   [<span class="string">'web dev'</span>, <span class="string">'security'</span>, <span class="string">'AI/ML'</span>, <span class="string">'systems'</span>],<br />
+      &nbsp;&nbsp;learning:    <span class="string">'always'</span>,<br />
+      &nbsp;&nbsp;coffee:      <span class="keyword">true</span><br />
+      {`}`};
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">// recent feed</p>
+    <h2 class="section-title">Latest <span class="accent">from the blog</span></h2>
+    <div class="post-list">
+      {recent.map((p) => (
+        <a class="post-item" href={`/blog/${p.slug}`}>
+          <div class="post-head">
+            <span class={`post-type ${p.data.type}`}>{p.data.type}</span>
+            <p class="post-date">{fmt(p.data.date)}{p.data.readTime ? ` · ${p.data.readTime}` : ''}</p>
+          </div>
+          <h3 class="post-title" set:html={p.data.title} />
+          <p class="post-excerpt">{p.data.excerpt}</p>
+        </a>
+      ))}
+    </div>
+    <p style="margin-top:1.25rem;"><a href="/blog">read the full feed →</a></p>
+  </section>
+</Base>

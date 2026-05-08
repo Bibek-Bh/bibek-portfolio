@@ -1,0 +1,30 @@
+---
+const { current } = Astro.props as { current?: string };
+
+const links = [
+  { href: '/',            label: '~/home',      key: 'home' },
+  { href: '/about',       label: '~/about',     key: 'about' },
+  { href: '/projects',    label: '~/projects',  key: 'projects' },
+  { href: '/security',    label: '~/security',  key: 'security' },
+  { href: '/cyberscan',   label: '~/cyberscan', key: 'cyberscan' },
+  { href: '/research',    label: '~/research',  key: 'research' },
+  { href: '/blog',        label: '~/blog',      key: 'blog' },
+  { href: '/downloads',   label: '~/downloads', key: 'downloads' },
+  { href: '/garden',      label: '~/garden',    key: 'garden' },
+  { href: '/contact',     label: '~/contact',   key: 'contact' },
+];
+---
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="/"><span class="prompt">$</span> bibek<span class="prompt">_</span></a>
+    <button class="nav-toggle" aria-label="Toggle menu">menu</button>
+    <ul class="nav-links">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} class={current === l.key ? 'active' : ''}>{l.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>

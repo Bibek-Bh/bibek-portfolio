@@ -1,0 +1,74 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const main = projects.filter((p) => p.data.category !== 'security');
+const sec  = projects.filter((p) => p.data.category === 'security');
+---
+
+<Base title="Projects — Bibek Bhandari" current="projects">
+  <p class="section-label">// projects.dir</p>
+  <h1 class="section-title">Things I've <span class="accent">built</span></h1>
+  <p style="max-width:680px; margin-bottom:2rem;">
+    A mix of university capstones, weekend experiments, and ongoing builds.
+  </p>
+
+  <div class="grid grid-2">
+    {main.map(async (p) => {
+      const { Content } = await p.render();
+      return (
+        <div class="card">
+          {p.data.tag && <span class="card-tag">{p.data.tag}</span>}
+          <h3 class="card-title">{p.data.title}</h3>
+          <div class="card-desc"><Content /></div>
+          {p.data.tags.length > 0 && (
+            <div class="tag-row">
+              {p.data.tags.map((t, i) => <span class={`tag${i % 2 === 1 ? ' alt' : ''}`}>{t}</span>)}
+            </div>
+          )}
+          <div class="card-meta">
+            <span>{p.data.year}</span>
+            <span>{p.data.role}</span>
+          </div>
+          {p.data.link && <a class="card-link" href={p.data.link}>view project</a>}
+        </div>
+      );
+    })}
+  </div>
+
+  {sec.length > 0 && (
+    <section class="section" style="margin-top:3rem;">
+      <p class="section-label">// security.projects</p>
+      <h2 class="section-title">Cybersecurity <span class="accent">work</span></h2>
+      <p style="max-width:680px; margin-bottom:1.5rem;">
+        Hands-on security projects from coursework, my home lab, and CTFs. Full hiring summary on
+        <a href="/security">~/security</a>.
+      </p>
+      <div class="grid grid-2">
+        {sec.map(async (p) => {
+          const { Content } = await p.render();
+          return (
+            <div class="card">
+              {p.data.tag && <span class="card-tag">{p.data.tag}</span>}
+              <h3 class="card-title">{p.data.title}</h3>
+              <div class="card-desc"><Content /></div>
+              {p.data.tags.length > 0 && (
+                <div class="tag-row">
+                  {p.data.tags.map((t, i) => <span class={`tag${i % 2 === 1 ? ' alt' : ''}`}>{t}</span>)}
+                </div>
+              )}
+              <div class="card-meta">
+                <span>{p.data.year}</span>
+                <span>{p.data.role}</span>
+              </div>
+              {p.data.link && <a class="card-link" href={p.data.link}>view writeup</a>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  )}
+</Base>

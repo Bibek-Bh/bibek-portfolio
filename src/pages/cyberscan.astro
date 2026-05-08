@@ -1,0 +1,145 @@
+---
+import Base from '@layouts/Base.astro';
+---
+
+<Base
+  title="Cyberscan — Bibek Bhandari"
+  description="Free, privacy-first cybersecurity tools — check if your password has leaked, see your IP info, look up website security, and more. Everything runs in your browser."
+  current="cyberscan"
+  extraScripts={['/cyberscan.js']}
+>
+  <p class="section-label">// cyberscan.tools</p>
+  <h1 class="section-title">Cyber<span class="accent">scan</span></h1>
+  <p style="max-width:740px; margin-bottom:1.5rem;">
+    A small toolkit of free, privacy-first cybersecurity checks you can run yourself. No accounts, no logs,
+    no surveillance — most checks happen <strong>entirely in your browser</strong>, and the rest just open the
+    official tool with your input pre-filled.
+  </p>
+
+  <div class="privacy-note">
+    <strong>🔒 Privacy by design:</strong> nothing you type here is stored, sent to me, or logged anywhere.
+    Password checks use <em>k-anonymity</em> (only the first 5 characters of a hash leave your browser).
+    External lookups open the third-party site in a new tab — your input goes directly to them, never through
+    this site.
+  </div>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">01</span> Has my password been breached?</h3>
+    <p class="tool-desc">
+      Check whether a password has appeared in known data breaches via the <strong>Have I Been Pwned</strong>
+      Pwned Passwords API. The check is safe even for your real password — see "why is this safe?"
+    </p>
+    <details>
+      <summary>How does this work? (k-anonymity explained)</summary>
+      <p>1. Your password is hashed with SHA-1 <strong>locally in your browser</strong>. It never leaves the page in plain text.</p>
+      <p>2. Only the <strong>first 5 hex characters</strong> of the hash are sent to <code>api.pwnedpasswords.com</code>.</p>
+      <p>3. The API responds with ~500 candidate hash suffixes.</p>
+      <p>4. Your browser checks <strong>locally</strong> whether your full hash is in the list.</p>
+    </details>
+    <div class="tool-input-row">
+      <input type="password" id="pw-input" placeholder="type any password to check" autocomplete="off" />
+      <button class="ghost" id="pw-toggle">show</button>
+      <button id="pw-check">check</button>
+    </div>
+    <div class="hash-display" id="pw-hash" style="display:none"></div>
+    <div id="pw-result"></div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">02</span> What does the internet see about me?</h3>
+    <p class="tool-desc">
+      Your public IP, approximate location, ISP, and ASN — pulled from <code>ipapi.co</code>.
+    </p>
+    <div class="tool-input-row"><button id="ip-go">show me</button></div>
+    <div id="ip-result"></div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">03</span> Has my email been in a breach?</h3>
+    <p class="tool-desc">Search <strong>Have I Been Pwned</strong> for breaches involving your email address.</p>
+    <div class="tool-input-row">
+      <input type="email" id="email-input" placeholder="you@somewhere.com" autocomplete="off" />
+      <button id="email-go">search HIBP →</button>
+    </div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">04</span> Website security headers</h3>
+    <p class="tool-desc">Run a quick scan against <strong>securityheaders.com</strong>.</p>
+    <div class="tool-input-row">
+      <input type="url" id="headers-input" placeholder="https://example.com" autocomplete="off" />
+      <button id="headers-go">scan headers →</button>
+    </div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">05</span> Mozilla Observatory (deeper scan)</h3>
+    <p class="tool-desc">More thorough TLS, CSP, and cookie audit.</p>
+    <div class="tool-input-row">
+      <input type="text" id="observatory-input" placeholder="example.com" autocomplete="off" />
+      <button id="observatory-go">run observatory →</button>
+    </div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">06</span> Website history — Wayback Machine</h3>
+    <p class="tool-desc">See archived snapshots of any website over time.</p>
+    <div class="tool-input-row">
+      <input type="url" id="wayback-input" placeholder="https://example.com" autocomplete="off" />
+      <button id="wayback-go">view history →</button>
+    </div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">07</span> Certificate transparency lookup</h3>
+    <p class="tool-desc">Search <strong>crt.sh</strong> for every TLS cert ever issued for a domain.</p>
+    <div class="tool-input-row">
+      <input type="text" id="crt-input" placeholder="example.com" autocomplete="off" />
+      <button id="crt-go">search certificates →</button>
+    </div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">08</span> Domain WHOIS / RDAP</h3>
+    <p class="tool-desc">Who registered a domain, when, and through which registrar.</p>
+    <div class="tool-input-row">
+      <input type="text" id="whois-input" placeholder="example.com" autocomplete="off" />
+      <button id="whois-go">lookup →</button>
+    </div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">09</span> Vulnerability search (CVE / NVD)</h3>
+    <p class="tool-desc">Search the <strong>National Vulnerability Database</strong> for known CVEs.</p>
+    <div class="tool-input-row">
+      <input type="text" id="cve-input" placeholder="e.g. log4j, openssh, wordpress" autocomplete="off" />
+      <button id="cve-go">search NVD →</button>
+    </div>
+  </section>
+
+  <section class="tool-card">
+    <h3><span class="tool-num">10</span> Suspicious URL? Sandbox it</h3>
+    <p class="tool-desc">Submit to <strong>urlscan.io</strong> for a sandboxed analysis.</p>
+    <div class="tool-input-row">
+      <input type="url" id="phish-input" placeholder="https://suspicious.example" autocomplete="off" />
+      <button id="phish-go">analyse →</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">// glossary</p>
+    <h2 class="section-title">Quick <span class="accent">glossary</span></h2>
+    <div class="gloss-grid">
+      <div class="gloss"><h4>HSTS</h4><p>Forces a browser to always use HTTPS, preventing downgrade attacks.</p></div>
+      <div class="gloss"><h4>CSP</h4><p>Content Security Policy — restricts what scripts a page can run. Stops most XSS.</p></div>
+      <div class="gloss"><h4>MFA / 2FA</h4><p>Something you know + something you have. Stops 99% of credential stuffing.</p></div>
+      <div class="gloss"><h4>SHA-1</h4><p>One-way hash. Used by HIBP for password lookup with k-anonymity.</p></div>
+      <div class="gloss"><h4>k-anonymity</h4><p>Sharing a small prefix of data so the server can't tell which exact item you asked about.</p></div>
+      <div class="gloss"><h4>CT logs</h4><p>Certificate Transparency — public ledger of every TLS cert ever issued.</p></div>
+      <div class="gloss"><h4>RDAP</h4><p>Modern WHOIS replacement. Returns structured JSON.</p></div>
+      <div class="gloss"><h4>ASN</h4><p>Autonomous System Number — identifies which network an IP belongs to.</p></div>
+      <div class="gloss"><h4>OSINT</h4><p>Open-Source Intelligence — gathering info from public sources only.</p></div>
+      <div class="gloss"><h4>CVE</h4><p>Common Vulnerabilities and Exposures — global ID for a known bug.</p></div>
+    </div>
+  </section>
+</Base>

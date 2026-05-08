@@ -1,0 +1,87 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const fmt = (d: Date) =>
+  d.toISOString().slice(0, 10).replace(/-/g, '.');
+---
+
+<Base
+  title="Blog — Bibek Bhandari"
+  description="Updates, writing, and notes from Bibek — IT graduate and ICT researcher."
+  current="blog"
+>
+  <p class="section-label">// blog.log</p>
+  <h1 class="section-title">Writing &amp; <span class="accent">notes</span></h1>
+  <p style="max-width:680px; margin-bottom:1rem;">
+    A live feed of three things: <strong>updates</strong> (quick what-I'm-doing posts),
+    <strong>writing</strong> (longer articles), and <strong>notes</strong> (one-paragraph observations).
+    Search by keyword or click a tag to filter.
+  </p>
+  <p style="margin-bottom:1.5rem;">
+    <a class="btn" href="/feed.xml" style="font-size:0.85rem; padding:0.5rem 0.9rem;">◉ subscribe via RSS</a>
+  </p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-type="all">all <span class="count"></span></button>
+    <button class="tab" data-type="update" id="tab-updates">updates <span class="count"></span></button>
+    <button class="tab" data-type="writing" id="tab-writing">writing <span class="count"></span></button>
+    <button class="tab" data-type="note" id="tab-notes">notes <span class="count"></span></button>
+  </div>
+
+  <div class="search-row">
+    <input
+      id="search-input"
+      class="search-input"
+      type="search"
+      placeholder="search posts (e.g. python, research, vim)"
+      autocomplete="off"
+    />
+    <span id="search-count" class="search-count">0 posts</span>
+  </div>
+
+  <div id="tag-filter" class="tag-filter"></div>
+
+  <div id="empty-state" class="empty-state" style="display:none;">
+    No posts match. Try clearing the filters or a different keyword.
+  </div>
+
+  <div id="post-list" class="post-list">
+    {posts.map((p) => (
+      <a
+        class="post-item"
+        href={`/blog/${p.slug}`}
+        data-type={p.data.type}
+        data-tags={p.data.tags.join(', ')}
+        data-search={p.data.tags.concat([p.data.title, p.data.excerpt ?? '']).join(' ').toLowerCase()}
+      >
+        <div class="post-head">
+          <span class={`post-type ${p.data.type}`}>{p.data.type}</span>
+          <p class="post-date">{fmt(p.data.date)}{p.data.readTime ? ` · ${p.data.readTime}` : ''}</p>
+        </div>
+        <h3 class="post-title" set:html={p.data.title} />
+        <p class="post-excerpt">{p.data.excerpt}</p>
+        {p.data.tags.length > 0 && (
+          <div class="post-tags">
+            {p.data.tags.map((t) => <span class="t">{t}</span>)}
+          </div>
+        )}
+      </a>
+    ))}
+  </div>
+
+  <script is:inline>
+    // Honour /blog?type=update or /blog#updates → preselect tab
+    (function () {
+      const hash = window.location.hash.replace('#', '');
+      const map = { updates: 'update', writing: 'writing', notes: 'note' };
+      if (map[hash]) {
+        const btn = document.querySelector('.tab[data-type="' + map[hash] + '"]');
+        if (btn) btn.click();
+      }
+    })();
+  </script>
+</Base>

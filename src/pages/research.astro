@@ -1,0 +1,79 @@
+---
+import Base from '@layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const topics = (await getCollection('research'))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Research — Bibek Bhandari" current="research">
+  <p class="section-label">// research.lab</p>
+  <h1 class="section-title">ICT <span class="accent">research</span></h1>
+  <p style="max-width:720px; margin-bottom:2.5rem;">
+    I'm currently a research student in ICT at Swinburne University. My interests sit at the intersection of
+    <strong>cybersecurity</strong>, <strong>networks</strong>, and <strong>applied machine learning</strong>.
+  </p>
+
+  <section class="section">
+    <p class="section-label">// reading list</p>
+    <h2 class="section-title">Currently <span class="accent">reading</span></h2>
+    <p style="max-width:680px; margin-bottom:1.5rem;">
+      Grouped by topic — papers, books, and journals often build on each other, so it helps me to see them side-by-side.
+    </p>
+
+    {topics.map(async (topic) => {
+      const { Content } = await topic.render();
+      return (
+        <div class="reading-topic">
+          <div class="reading-topic-head">
+            <h3>{topic.data.title}</h3>
+            <span class="count">{topic.data.items.length} sources</span>
+          </div>
+          <div class="reading-list">
+            {topic.data.items.map((item) => (
+              <div class="reading-item">
+                <span class={`reading-type ${item.type}`}>{item.type}</span>
+                <div class="reading-meta">
+                  <p class="title">{item.link ? <a href={item.link} target="_blank" rel="noopener">{item.title}</a> : item.title}</p>
+                  {item.author && <p class="author">{item.author}</p>}
+                </div>
+                <span class={`reading-status ${item.status === 'finished' ? 'done' : item.status}`}>{item.status}</span>
+              </div>
+            ))}
+          </div>
+          <div class="topic-body" style="margin-top:1rem; font-size:0.9rem;"><Content /></div>
+
+          <button class="suggestion-toggle">+ suggest a resource for this topic</button>
+          <form class="suggestion-form" action="/api/suggestions" method="POST">
+            <h4>// suggest something</h4>
+            <span class="topic-pin">topic: <strong>{topic.data.title}</strong> — only on-topic suggestions please</span>
+            <input type="hidden" name="topic" value={topic.data.title} />
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>type</label>
+                <select name="type" required>
+                  <option value="">choose…</option>
+                  <option>research paper</option><option>book</option><option>journal / article</option>
+                  <option>thesis</option><option>dataset</option><option>other</option>
+                </select>
+              </div>
+              <div class="form-group"><label>title</label><input name="title" type="text" required /></div>
+            </div>
+            <div class="form-group"><label>link / DOI (optional)</label><input name="link" type="url" /></div>
+            <div class="form-row-2">
+              <div class="form-group"><label>your name (optional)</label><input name="yourname" type="text" /></div>
+              <div class="form-group"><label>your email (optional)</label><input name="email" type="email" /></div>
+            </div>
+            <div class="form-group"><label>why this one?</label><textarea name="note"></textarea></div>
+            <div class="modal-actions" style="margin-top:0.5rem;"><button type="submit" class="btn btn-primary">send suggestion →</button></div>
+            <p class="form-status"></p>
+          </form>
+        </div>
+      );
+    })}
+
+    <p style="font-family:var(--mono); color:var(--text-faint); font-size:0.85rem; margin-top:1rem;">
+      // looking for cybersecurity reading suggestions? Head to <a href="/security">~/security</a>.
+    </p>
+  </section>
+</Base>

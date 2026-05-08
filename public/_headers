@@ -1,0 +1,48 @@
+# =========================================================
+# Bibek Bhandari — security headers (Cloudflare Pages / Netlify)
+# OWASP-recommended baseline. Applied to every response.
+# =========================================================
+
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-site
+  X-XSS-Protection: 0
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.pwnedpasswords.com https://ipapi.co; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+
+# Cache static assets aggressively
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.svg
+  Cache-Control: public, max-age=31536000, immutable
+/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML revalidates so content changes appear quickly
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# RSS feed
+/feed.xml
+  Cache-Control: public, max-age=600
+
+# .well-known files (security.txt etc.) — don't cache
+/.well-known/*
+  Cache-Control: no-store
+
+# Admin path — never indexed, never cached
+/_admin*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-ancestors 'none'
+
+# API responses — JSON, never cached
+/api/*
+  Cache-Control: no-store
+  Content-Type: application/json

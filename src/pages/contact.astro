@@ -1,0 +1,35 @@
+---
+import Base from '@layouts/Base.astro';
+---
+
+<Base title="Contact — Bibek Bhandari" current="contact">
+  <p class="section-label">// contact.sh</p>
+  <h1 class="section-title">Get in <span class="accent">touch</span></h1>
+  <p style="max-width:640px; margin-bottom:2rem;">
+    I'm open to internships, junior roles, research collaborations, and interesting side projects.
+    The fastest way to reach me is by email, but the form below works just as well — it'll open your
+    mail client with the message pre-filled.
+  </p>
+
+  <div class="contact-grid">
+    <div class="contact-card">
+      <h3>Find me online</h3>
+      <ul class="contact-list">
+        <li><a href="mailto:bibekbhandari674@gmail.com">📧 bibekbhandari674@gmail.com</a></li>
+        <li><a href="https://github.com/your-handle">🐙 github.com/your-handle</a></li>
+        <li><a href="https://linkedin.com/in/your-handle">💼 linkedin.com/in/your-handle</a></li>
+      </ul>
+    </div>
+
+    <div class="contact-card">
+      <h3>Send a message</h3>
+      <form id="contact-form" novalidate>
+        <div class="form-group"><label for="name">name</label><input id="name" name="name" type="text" required /></div>
+        <div class="form-group"><label for="email">email</label><input id="email" name="email" type="email" required /></div>
+        <div class="form-group"><label for="message">message</label><textarea id="message" name="message" required></textarea></div>
+        <button class="btn btn-primary" type="submit">send →</button>
+        <p class="form-status"></p>
+      </form>
+    </div>
+  </div>
+</Base>
