@@ -1,10 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
 
-// Update SITE_URL to your real domain after first deploy.
-// This drives canonical URLs in RSS, sitemap, and meta tags.
-const SITE_URL = process.env.SITE_URL || 'https://yourdomain.com';
+// Drives canonical URLs in RSS feeds, OG tags, and the per-post links.
+// Set SITE_URL as a Cloudflare Pages env var if you want to override per env.
+const SITE_URL = process.env.SITE_URL || 'https://itsmebibek.com';
 
 export default defineConfig({
   site: SITE_URL,
@@ -14,11 +13,6 @@ export default defineConfig({
     format: 'file',                  // /about.html instead of /about/index.html
     inlineStylesheets: 'auto',
   },
-  integrations: [
-    sitemap({
-      filter: (page) => !page.includes('/_admin'),  // admin not indexed
-    }),
-  ],
   vite: {
     server: {
       headers: {

@@ -18,4 +18,5 @@ Disallow: /*.json$
 #User-agent: CCBot
 #Disallow: /
 
-Sitemap: https://yourdomain.com/sitemap-index.xml
+# Sitemap will be re-enabled in a later iteration.
+# Sitemap: https://itsmebibek.com/sitemap-index.xml
