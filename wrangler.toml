@@ -18,7 +18,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"                      # available in functions as env.DB
 database_name = "bibek-db"
-database_id = "REPLACE_ME_WITH_UUID_FROM_WRANGLER"
+database_id = "f108d061-9653-404a-b14b-4a3277bf0b57"
 
 # ---------- R2 bucket binding (for downloadable files) ----------
 # Created via: wrangler r2 bucket create bibek-files
@@ -28,7 +28,7 @@ bucket_name = "bibek-files"
 
 # ---------- Environment vars ----------
 [vars]
-SITE_URL = "https://yourdomain.com"
+SITE_URL = "https://itsmebibek.com"
 ADMIN_EMAIL = "bibekbhandari674@gmail.com"
 
 # ---------- Secrets (set via dashboard or `wrangler secret put`) ----------
@@ -38,9 +38,9 @@ ADMIN_EMAIL = "bibekbhandari674@gmail.com"
 # ---------- Production environment ----------
 [env.production]
 [env.production.vars]
-SITE_URL = "https://yourdomain.com"
+SITE_URL = "https://itsmebibek.com"
 
 # ---------- Preview environment (PRs / branches) ----------
 [env.preview]
 [env.preview.vars]
-SITE_URL = "https://preview.yourdomain.com"
+SITE_URL = "https://preview.itsmebibek.com"
